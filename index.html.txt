@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rialo Treasure Hunt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: rgba(15,23,42,0.9);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.7);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+    h1 {
+      font-size: 2rem;
+      color: #7c3aed;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 20px;
+      width: 80%;
+      font-size: 1rem;
+    }
+    button {
+      padding: 12px 25px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 10px;
+      transition: all 0.3s ease;
+    }
+    #play { background: #7c3aed; color: white; }
+    #save { background: #22c55e; color: white; }
+    button:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(0,0,0,0.5); }
+    #score {
+      font-size: 1.5rem;
+      margin: 20px 0;
+      color: #facc15;
+    }
+    ol { text-align: left; margin-top: 20px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ Rialo Treasure Hunt ⚡</h1>
+    <p>Enter your nickname and collect treasures! Share screenshot to claim your Discord role.</p>
+    <input type="text" id="nick" placeholder="Enter your nickname" />
+
+    <div id="score">Treasure: 0 💰</div>
+    <button id="play">Play</button>
+    <button id="save">Save Score</button>
+
+    <h2>Leaderboard (Local)</h2>
+    <ol id="leaderboard"></ol>
+  </div>
+
+  <script>
+    let points = 0;
+    let leaderboard = JSON.parse(localStorage.getItem("leaderboard") || "[]");
+
+    const scoreEl = document.getElementById("score");
+    const playBtn = document.getElementById("play");
+    const saveBtn = document.getElementById("save");
+    const leaderboardEl = document.getElementById("leaderboard");
+    const nickEl = document.getElementById("nick");
+
+    function renderLeaderboard() {
+      leaderboardEl.innerHTML = "";
+      leaderboard.sort((a,b)=>b.score-a.score).slice(0,10).forEach(item=>{
+        const li = document.createElement("li");
+        li.textContent = item.nick + ": " + item.score + "💰";
+        leaderboardEl.appendChild(li);
+      });
+    }
+
+    playBtn.onclick = ()=>{
+      let gain = Math.floor(Math.random()*15)+5; // 5–19 treasures per click
+      points += gain;
+      scoreEl.textContent = `Treasure: ${points} 💰`;
+      scoreEl.style.transform = "scale(1.2)";
+      setTimeout(()=> scoreEl.style.transform="scale(1)", 200);
+    }
+
+    saveBtn.onclick = ()=>{
+      const nick = nickEl.value.trim();
+      if(!nick){ alert("Enter nickname!"); return; }
+      leaderboard.push({nick, score: points});
+      localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+      renderLeaderboard();
+      alert("Score saved! Take a screenshot and share on Discord to claim your role.");
+    }
+
+    renderLeaderboard();
+  </script>
+</body>
+</html>
